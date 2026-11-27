@@ -9,7 +9,7 @@ class LoginRequest(BaseModel):
     """Request payload for logging in."""
 
     email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
+    password: str = Field(min_length=6)
 
 
 class TokenPair(BaseModel):

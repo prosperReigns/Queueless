@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Dict
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, require_roles
@@ -26,6 +26,7 @@ settings = get_settings()
 @limiter.limit(settings.RATE_LIMIT_PAYMENTS)
 def initiate_payment(
     request: Request,
+    response: Response,
     payload: PaymentInitiateRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles(UserRole.CUSTOMER)),
@@ -53,6 +54,7 @@ def initiate_payment(
 @limiter.limit(settings.RATE_LIMIT_PAYMENT_WEBHOOK)
 async def paystack_webhook(
     request: Request,
+    response: Response,
     db: Session = Depends(get_db),
 ) -> Dict[str, str]:
     """Handle Paystack webhook with signature verification and idempotency."""

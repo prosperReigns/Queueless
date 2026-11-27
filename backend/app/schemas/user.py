@@ -15,7 +15,7 @@ class UserCreate(BaseModel):
     """Request payload for creating a user."""
 
     email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
+    password: str = Field(min_length=6)
     role: UserRole = UserRole.CUSTOMER
 
     @field_validator("password")
@@ -32,7 +32,7 @@ class UserUpdate(BaseModel):
     """Request payload for updating mutable user fields."""
 
     email: Optional[EmailStr] = None
-    password: Optional[str] = Field(default=None, min_length=8, max_length=128)
+    password: Optional[str] = Field(default=None, min_length=6)
     role: Optional[UserRole] = None
     is_active: Optional[bool] = None
 

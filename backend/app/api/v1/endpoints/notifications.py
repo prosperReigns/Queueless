@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Depends, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_active_user, get_db
@@ -24,6 +24,7 @@ settings = get_settings()
 @limiter.limit(settings.RATE_LIMIT_AUTH)
 def upsert_notification_token_endpoint(
     request: Request,
+    response: Response,
     payload: NotificationTokenUpsertRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user),

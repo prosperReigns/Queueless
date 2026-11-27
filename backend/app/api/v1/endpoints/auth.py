@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_active_user, get_db
@@ -24,7 +24,12 @@ settings = get_settings()
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit(settings.RATE_LIMIT_AUTH)
-def register(request: Request, payload: UserCreate, db: Session = Depends(get_db)) -> UserResponse:
+def register(
+    request: Request,
+    response: Response,
+    payload: UserCreate,
+    db: Session = Depends(get_db),
+) -> UserResponse:
     """Register a new user account."""
     try:
         user = register_user(db, payload)
@@ -35,7 +40,12 @@ def register(request: Request, payload: UserCreate, db: Session = Depends(get_db
 
 @router.post("/login", response_model=TokenPair)
 @limiter.limit(settings.RATE_LIMIT_AUTH)
-def login(request: Request, payload: LoginRequest, db: Session = Depends(get_db)) -> TokenPair:
+def login(
+    request: Request,
+    response: Response,
+    payload: LoginRequest,
+    db: Session = Depends(get_db),
+) -> TokenPair:
     """Authenticate user and return JWT tokens."""
     user = authenticate_user(db, payload.email.lower(), payload.password)
     if user is None:
@@ -61,6 +71,7 @@ def me(current_user: User = Depends(get_current_active_user)) -> UserResponse:
 @limiter.limit(settings.RATE_LIMIT_AUTH)
 def refresh_access_token(
     request: Request,
+    response: Response,
     payload: RefreshTokenRequest,
     db: Session = Depends(get_db),
 ) -> AccessTokenResponse:
@@ -73,3 +84,6 @@ def refresh_access_token(
             detail="Invalid refresh token.",
         ) from exc
     return AccessTokenResponse(access_token=access_token)
+
+def logout():
+    pass

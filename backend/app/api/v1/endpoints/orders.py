@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -72,6 +72,7 @@ def list_orders_endpoint(
 @limiter.limit(settings.RATE_LIMIT_ORDER_CREATE)
 def create_order_endpoint(
     request: Request,
+    response: Response,
     payload: OrderCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles(UserRole.CUSTOMER)),

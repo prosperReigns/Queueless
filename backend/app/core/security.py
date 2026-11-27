@@ -11,7 +11,12 @@ from passlib.context import CryptContext
 
 from app.core.config import get_settings
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+pwd_context = CryptContext(
+    # bcrypt_sha256 removes bcrypt's 72-byte input limit while still using bcrypt internally.
+    # Keep bcrypt to verify existing legacy hashes.
+    schemes=["bcrypt_sha256", "bcrypt"],
+    deprecated="auto",
+)
 
 
 def verify_password(plain_password: str, password_hash: str) -> bool:
