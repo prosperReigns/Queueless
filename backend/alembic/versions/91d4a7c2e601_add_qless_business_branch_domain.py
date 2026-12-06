@@ -13,14 +13,41 @@ down_revision: Union[str, None] = "4bfa6bf1f138"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
-user_role = sa.Enum("CUSTOMER", "MERCHANT", "ADMIN", name="user_role")
-order_status = sa.Enum("PENDING", "PAID", "PREPARING", "READY", "COMPLETED", "CANCELLED", name="order_status")
-payment_status = sa.Enum("PENDING", "SUCCESS", "FAILED", name="payment_status")
-payment_provider = sa.Enum("PAYSTACK", name="payment_provider")
-business_type = sa.Enum("independent", "franchise", name="business_type")
-business_role = sa.Enum(
-    "owner", "franchise_admin", "branch_manager", "cashier", "kitchen_staff",
-    "collection_staff", name="business_role"
+user_role = postgresql.ENUM(
+    "CUSTOMER", "MERCHANT", "ADMIN",
+    name="user_role",
+    create_type=False,
+)
+
+order_status = postgresql.ENUM(
+    "PENDING", "PAID", "PREPARING", "READY", "COMPLETED", "CANCELLED",
+    name="order_status",
+    create_type=False,
+)
+
+payment_status = postgresql.ENUM(
+    "PENDING", "SUCCESS", "FAILED",
+    name="payment_status",
+    create_type=False,
+)
+
+payment_provider = postgresql.ENUM(
+    "PAYSTACK",
+    name="payment_provider",
+    create_type=False,
+)
+
+business_type = postgresql.ENUM(
+    "independent", "franchise",
+    name="business_type",
+    create_type=False,
+)
+
+business_role = postgresql.ENUM(
+    "owner", "franchise_admin", "branch_manager", "cashier",
+    "kitchen_staff", "collection_staff",
+    name="business_role",
+    create_type=False,
 )
 
 

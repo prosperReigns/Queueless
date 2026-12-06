@@ -28,8 +28,8 @@ class OrderFulfillment(Base):
     branch_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("branches.id", ondelete="CASCADE"), nullable=False)
     method: Mapped[str] = mapped_column(String(30), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default=FulfillmentStatus.AWAITING_PREPARATION, server_default=FulfillmentStatus.AWAITING_PREPARATION)
-    ready_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    ready_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
 
 class CollectionCredential(Base):
@@ -44,11 +44,11 @@ class CollectionCredential(Base):
     status: Mapped[str] = mapped_column(String(20), nullable=False, default=CollectionCredentialStatus.ISSUED, server_default=CollectionCredentialStatus.ISSUED)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     issued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
-    redeemed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    redeemed_by_user_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    redemption_method: Mapped[str | None] = mapped_column(String(20), nullable=True)
-    handoff_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
-    handoff_phone: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    redeemed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
+    redeemed_by_user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    redemption_method: Mapped[str] = mapped_column(String(20), nullable=True)
+    handoff_name: Mapped[str] = mapped_column(String(160), nullable=True)
+    handoff_phone: Mapped[str] = mapped_column(String(40), nullable=True)
 
 class FulfillmentEvent(Base):
     """Append-only audit events for credential issuance and physical handoff."""

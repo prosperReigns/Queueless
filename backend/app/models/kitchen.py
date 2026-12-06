@@ -33,9 +33,9 @@ class KitchenTicket(Base):
     status: Mapped[str] = mapped_column(
         String(20), nullable=False, default=KitchenTicketStatus.NEW.value, server_default="new"
     )
-    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    preparing_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    ready_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    accepted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
+    preparing_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
+    ready_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
 

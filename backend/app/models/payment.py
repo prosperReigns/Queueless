@@ -6,7 +6,7 @@ from enum import Enum
 from sqlalchemy import CheckConstraint, DateTime, Enum as SQLEnum, ForeignKey, Integer, Numeric, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
-
+from typing import List
 class PaymentStatus(str, Enum):
     PENDING = "pending"
     SUCCESS = "success"
@@ -28,17 +28,17 @@ class Payment(Base):
     amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     currency: Mapped[str] = mapped_column(String(3), nullable=False, default="NGN", server_default="NGN")
     provider: Mapped[PaymentProvider] = mapped_column(SQLEnum(PaymentProvider, name="payment_provider"), nullable=False, default=PaymentProvider.PAYSTACK)
-    provider_transaction_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
-    authorization_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
-    access_code: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    failure_reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    provider_transaction_id: Mapped[str] = mapped_column(String(64), nullable=True, index=True)
+    authorization_url: Mapped[str] = mapped_column(String(2048), nullable=True)
+    access_code: Mapped[str] = mapped_column(String(255), nullable=True)
+    paid_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
+    failure_reason: Mapped[str] = mapped_column(String(500), nullable=True)
     amount_refunded: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=Decimal("0.00"), server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
     order: Mapped["Order"] = relationship("Order", back_populates="payments")
-    status_history: Mapped[list["PaymentStatusHistory"]] = relationship("PaymentStatusHistory", back_populates="payment", cascade="all, delete-orphan")
-    refunds: Mapped[list["PaymentRefund"]] = relationship("PaymentRefund", back_populates="payment", cascade="all, delete-orphan")
+    status_history: Mapped[List["PaymentStatusHistory"]] = relationship("PaymentStatusHistory", back_populates="payment", cascade="all, delete-orphan")
+    refunds: Mapped[List["PaymentRefund"]] = relationship("PaymentRefund", back_populates="payment", cascade="all, delete-orphan")
 
 class PaymentEvent(Base):
     """Deduplicates provider webhooks using a stable canonical event hash."""
@@ -48,21 +48,21 @@ class PaymentEvent(Base):
     provider: Mapped[PaymentProvider] = mapped_column(SQLEnum(PaymentProvider, name="payment_provider"), nullable=False)
     event_key: Mapped[str] = mapped_column(String(64), nullable=False)
     event_type: Mapped[str] = mapped_column(String(100), nullable=False)
-    payment_reference: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
+    payment_reference: Mapped[str] = mapped_column(String(255), nullable=True, index=True)
     processing_status: Mapped[str] = mapped_column(String(20), nullable=False, default="received")
     payload_hash: Mapped[str] = mapped_column(String(64), nullable=False)
-    error_message: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    error_message: Mapped[str] = mapped_column(String(500), nullable=True)
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
-    processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    processed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
 
 class PaymentStatusHistory(Base):
     __tablename__ = "payment_status_history"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     payment_id: Mapped[int] = mapped_column(ForeignKey("payments.id", ondelete="CASCADE"), nullable=False, index=True)
-    previous_status: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    previous_status: Mapped[str] = mapped_column(String(20), nullable=True)
     new_status: Mapped[str] = mapped_column(String(20), nullable=False)
     source: Mapped[str] = mapped_column(String(40), nullable=False)
-    note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    note: Mapped[str] = mapped_column(String(500), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
     payment: Mapped[Payment] = relationship("Payment", back_populates="status_history")
 
@@ -77,14 +77,14 @@ class PaymentRefund(Base):
     payment_id: Mapped[int] = mapped_column(ForeignKey("payments.id", ondelete="CASCADE"), nullable=False, index=True)
     reference: Mapped[str] = mapped_column(String(64), nullable=False)
     idempotency_key: Mapped[str] = mapped_column(String(64), nullable=False)
-    provider_refund_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    provider_refund_id: Mapped[str] = mapped_column(String(64), nullable=True, index=True)
     amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     currency: Mapped[str] = mapped_column(String(3), nullable=False, default="NGN")
     status: Mapped[str] = mapped_column(String(24), nullable=False, default="pending")
-    reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
-    last_error: Mapped[str | None] = mapped_column(String(500), nullable=True)
-    initiated_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    reason: Mapped[str] = mapped_column(String(500), nullable=True)
+    last_error: Mapped[str] = mapped_column(String(500), nullable=True)
+    initiated_by: Mapped[str] = mapped_column(String(36), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
-    processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    processed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
     payment: Mapped[Payment] = relationship("Payment", back_populates="refunds")
