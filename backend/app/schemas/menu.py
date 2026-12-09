@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional
+from typing import Optional, List
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
 class MenuCategoryCreate(BaseModel):
@@ -37,4 +37,4 @@ class MenuCategoryResponse(BaseModel):
     name: str
     description: Optional[str]
     sort_order: int
-    items: list[MenuItemResponse] = Field(default_factory=list)
+    items: List[MenuItemResponse] = Field(default_factory=list)

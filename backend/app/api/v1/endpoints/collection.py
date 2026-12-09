@@ -20,7 +20,7 @@ from app.services.payment_service import has_valid_guest_checkout_token
 router = APIRouter(tags=["collection"])
 _COLLECTION_ROLES = {BusinessRole.OWNER, BusinessRole.FRANCHISE_ADMIN, BusinessRole.BRANCH_MANAGER, BusinessRole.COLLECTION_STAFF}
 
-def _authorize_customer_order(order: Order, user: User | None, guest_token: str | None) -> None:
+def _authorize_customer_order(order: Order, user: User, guest_token: str) -> None:
     if user is not None and user.role == UserRole.CUSTOMER and order.user_id == user.id:
         return
     if has_valid_guest_checkout_token(order, guest_token):
@@ -35,7 +35,7 @@ def _authorize_collection_branch(db: Session, user: User, branch: Branch) -> Non
         raise HTTPException(status_code=403, detail="Collection access denied for this branch.")
 
 @router.get("/orders/{order_id}/tracking", response_model=FulfillmentTrackingResponse)
-def get_order_tracking(order_id: int, x_guest_access_token: str | None = Header(default=None), db: Session = Depends(get_db), user: User | None = Depends(get_optional_current_user)):
+def get_order_tracking(order_id: int, x_guest_access_token: str = Header(default=None), db: Session = Depends(get_db), user: User = Depends(get_optional_current_user)):
     order = db.scalar(select(Order).where(Order.id == order_id))
     if order is None:
         raise HTTPException(status_code=404, detail="Order not found.")
@@ -54,7 +54,7 @@ def get_order_tracking(order_id: int, x_guest_access_token: str | None = Header(
 
 @router.post("/orders/{order_id}/collection-credential", response_model=CollectionCredentialResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("5/minute")
-def create_collection_credential(request: Request, response: Response, order_id: int, payload: CollectionCredentialIssueRequest, x_guest_access_token: str | None = Header(default=None), db: Session = Depends(get_db), user: User | None = Depends(get_optional_current_user)):
+def create_collection_credential(request: Request, response: Response, order_id: int, payload: CollectionCredentialIssueRequest, x_guest_access_token: str = Header(default=None), db: Session = Depends(get_db), user: User = Depends(get_optional_current_user)):
     order = db.scalar(select(Order).where(Order.id == order_id).with_for_update())
     if order is None:
         raise HTTPException(status_code=404, detail="Order not found.")

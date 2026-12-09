@@ -6,7 +6,6 @@ from app.schemas.payment import (
     PaymentInitiateRequest,
     PaymentInitiateResponse,
     PaymentResponse,
-    PaymentWebhookRequest,
 )
 from app.schemas.qr_code import QRCodeResponse, QRCodeValidationRequest, QRCodeValidationResponse
 from app.schemas.product import ProductCreate, ProductResponse, ProductUpdate
@@ -31,7 +30,6 @@ __all__ = [
     "OrderResponse",
     "PaymentInitiateRequest",
     "PaymentInitiateResponse",
-    "PaymentWebhookRequest",
     "PaymentResponse",
     "QRCodeResponse",
     "QRCodeValidationRequest",

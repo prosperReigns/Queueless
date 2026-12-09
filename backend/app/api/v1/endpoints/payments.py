@@ -33,7 +33,7 @@ settings = get_settings()
 def initiate_payment(
     request: Request, response: Response, payload: PaymentInitiateRequest,
     db: Session = Depends(get_db),
-    current_user: User | None = Depends(get_optional_current_user),
+    current_user: User = Depends(get_optional_current_user),
 ) -> PaymentInitiateResponse:
     try:
         result = initialize_paystack_payment(
@@ -53,7 +53,7 @@ def initiate_payment(
 def verify_payment(
     request: Request, payload: PaymentVerifyRequest,
     db: Session = Depends(get_db),
-    current_user: User | None = Depends(get_optional_current_user),
+    current_user: User = Depends(get_optional_current_user),
 ):
     payment = db.scalar(select(Payment).where(Payment.reference == payload.reference))
     if payment is None:

@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from decimal import Decimal
 from enum import Enum
-from typing import Optional
+from typing import Optional, List
 from pydantic import BaseModel, EmailStr, Field
 
 class OrderSource(str, Enum):
@@ -28,7 +28,7 @@ class BranchOrderCreate(BaseModel):
     customer_name: str = Field(min_length=1, max_length=160)
     customer_email: EmailStr
     customer_phone: str = Field(min_length=7, max_length=40)
-    items: list[BranchOrderItemCreate] = Field(min_length=1, max_length=30)
+    items: List[BranchOrderItemCreate] = Field(min_length=1, max_length=30)
 
 class BranchOrderResponse(BaseModel):
     id: int
